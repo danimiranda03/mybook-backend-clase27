@@ -11,48 +11,41 @@ const sequelize = require("./src/models/database/dbconnection");
 /**Cargar el archivo de modelos */
 require("./src/models/associations");
 
-
-
 const express = require("express");
+const cors = require("cors");
 const app = express();
 
+// --------------------
+// Configuración de CORS
+// --------------------
+app.use(cors({
+  origin: "https://mybook-frontend-clase27.vercel.app", // dominio de tu frontend
+  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"]
+}));
 
-//--------------------
-// Habilitar CORS para todos los dominios
-//--------------------
-const cors = require("cors");
-app.use(cors());
+// Middleware para responder preflight
+// Responder a preflight para todas las rutas
+app.options(/.*/, cors());
 
-/** 
- * Importar el archivo de rutas de la API.
- * Todas las rutas definidas en `api.routes.js` estarán disponibles bajo el prefijo `/api`.
- */
-const routes = require("./src/routes/api.routes");
 
-// Middleware para parsear cuerpos de solicitudes en formato JSON
+// --------------------
+// Middleware para parsear JSON
+// --------------------
 app.use(express.json());
 
-// Prefijo base para las rutas de la API
+// --------------------
+// Importar las rutas de la API
+// --------------------
+const routes = require("./src/routes/api.routes");
 app.use("/api", routes);
 
-/**
- * Inicializa el servidor Express en el puerto 3000 y gestiona la conexión con la base de datos.
- * 
- * @function
- * @returns {void} No retorna ningún valor directamente; inicia el servidor y conecta la base de datos.
- * 
- * @example
- * // Iniciar servidor:
- * // node server.js
- * 
- * // Mensaje en consola:
- * // "Servidor ejecutándose de forma correcta en el puerto 3000"
- * // "Conectado con éxito a la base de datos"
- */
+// --------------------
+// Inicializar servidor
+// --------------------
 app.listen(3000, () => {
   console.log("Servidor ejecutándose de forma correcta en el puerto 3000");
 
-  /** Conectar a la base de datos mediante Sequelize */
   sequelize
     .sync({ alter: true })
     .then(() => {
